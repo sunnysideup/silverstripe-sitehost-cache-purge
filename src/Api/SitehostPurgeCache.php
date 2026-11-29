@@ -6,7 +6,6 @@ namespace Sunnysideup\SitehostCachePurge\Api;
 
 use RuntimeException;
 use SilverStripe\Control\Director;
-use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Environment;
 use SilverStripe\Core\Flushable;
@@ -24,6 +23,7 @@ class SitehostPurgeCache implements Flushable
 {
     use Injectable;
     use Configurable;
+
     public static function flush()
     {
         if (Director::isDev()) {
@@ -40,17 +40,23 @@ class SitehostPurgeCache implements Flushable
         }
     }
 
-    private const BASE_URL = 'https://api.sitehost.nz/1.5';
+    private const string BASE_URL = 'https://api.sitehost.nz/1.5';
 
     private static string $api_key = '';
+
     private static int $client_id = 0;
+
     private static string $server_id = '';
+
     private static string $name_id = '';
 
 
     private string $apiKey;
+
     private int $clientId;
+
     private string $server;
+
     private string $name;
 
     public function __construct(?string $apiKey = null, ?int $clientId = null)
@@ -67,7 +73,7 @@ class SitehostPurgeCache implements Flushable
      * @param  string $server  The server name, e.g. "ch-servername"
      * @param  string $name    The stack/container name, e.g. "examplenz"
      * @return array           Decoded JSON response: ['status' => bool, 'msg' => string]
-     * @throws \RuntimeException On cURL error or a non-200 HTTP response
+     * @throws RuntimeException On cURL error or a non-200 HTTP response
      */
     public function purgeCache(?string $server = null, ?string $name = null): array
     {
@@ -78,12 +84,11 @@ class SitehostPurgeCache implements Flushable
                 'server' => $this->server ?: $server,
                 'name'   => $this->name ?: $name,
             ]);
-        } else {
-            return [
-                'status' => false,
-                'msg' => 'SitehostPurgeCache::purgeCache() missing configuration: apiKey, clientId, server, and name are required',
-            ];
         }
+        return [
+            'status' => false,
+            'msg' => 'SitehostPurgeCache::purgeCache() missing configuration: apiKey, clientId, server, and name are required',
+        ];
     }
 
     // -------------------------------------------------------------------------
@@ -144,9 +149,8 @@ class SitehostPurgeCache implements Flushable
         if ($this->apiKey || $this->clientId || $this->server || $this->name) {
             if ($this->apiKey && $this->clientId && $this->server && $this->name) {
                 return true;
-            } else {
-                user_error('SitehostPurgeCache::flush() missing some configuration: apiKey, clientId, server, and name are required', E_USER_NOTICE);
             }
+            user_error('SitehostPurgeCache::flush() missing some configuration: apiKey, clientId, server, and name are required', E_USER_NOTICE);
         }
         return false;
     }
